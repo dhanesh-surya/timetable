@@ -1,0 +1,917 @@
+import React, { useState, useMemo } from 'react';
+
+const App = () => {
+  const [selectedClass, setSelectedClass] = useState(null);
+  const [selectedDay, setSelectedDay] = useState('all');
+  const [selectedTeacher, setSelectedTeacher] = useState('all');
+  const [viewMode, setViewMode] = useState('class'); // 'class' or 'teacher'
+  const [isAdmin, setIsAdmin] = useState(false);
+  const [showLogin, setShowLogin] = useState(false);
+  const [adminPassword, setAdminPassword] = useState('');
+  const [editingData, setEditingData] = useState(false);
+  const [openAccordions, setOpenAccordions] = useState({});
+  const [timetableData, setTimetableData] = useState([
+    {
+      id: 1,
+      class: "BCA I SEM",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "C.F.- R:143 SK", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "PC/OS- Lab SR", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "GE- Physical Geography- 136", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "DM-141- IP", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "ENG/-11 B.R.", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "LAB", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 2,
+      class: "BCA III SEM",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "Prog. In Java- 142- SR", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "RDBMS - 143 IP", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "LAB -DS", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "DSE - 142-Cyber Security - AS", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "SE - R-142 SR - (M,T,W) LAB , (T,F,S)", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "Library", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 3,
+      class: "BCA III YEAR",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "Prog. In Java- 142- SR", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "Python - 142 / LAB AS", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "E-com/Com. Skill - 141 - AS", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "ENG (M,T,W) - BR HINDI (T,F,S)-AA -R-138", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "SE -R-142 - SR (M,T,W) AI R-142 - (T,F,S) - IP", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "Project - LAB", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 4,
+      class: "B.Sc. CS I SEM",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "C.F.- R:143 SK", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "LAB", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 5,
+      class: "B.Sc. CS III SEM",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "Data Structure- 27- SK", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "LAB", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 6,
+      class: "B.Sc. CS III YEAR",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "RDBMS - 143 IP", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "LAB", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 7,
+      class: "M.SC. CS I SEM",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "Prog. In Java- 142- SR", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "ACN - 141 - SK", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "Prog. In Python -LAB- DS (M,T,W)", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "Com. Arch-115.-DS (T,F,S)", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "LAB", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "Library", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 8,
+      class: "M.SC. CS III SEM",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "TOC - LAB 2- DS", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "Soft Comp - Lab 2 - DS", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: ".Net -Lab 1- DS (T,F,S)", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "LAB", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "AI-R-142-IP", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "Library", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 9,
+      class: "DCA",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "C.F.- R:143 SK", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "PC & Tally - Lab SR", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "LAB", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "DTP - Lab DS - (M,T,W)", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "Library", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 10,
+      class: "PGDCA",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "C.F.- R:143 SK", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "PC & Tally - Lab SR", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "C Language 143- IP", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "LAB", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "Library", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 11,
+      class: "B.Sc. Bio I Sem",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "CF-11- SK/AS (M,T,W) LAB- (T,F,S) - SK", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 12,
+      class: "B.A. I Sem",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "LAB- (M,T,W) - SK/AS CF-136- SK (T,F,S)", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 13,
+      class: "B.Com - I Sem",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "C.F.- R:143 SK", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 14,
+      class: "B.Com - III Sem",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    },
+    {
+      id: 15,
+      class: "B.Com - III Year",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "RDBMS - 143 IP", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "Visual B -Lab 1- DS", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    }
+  ]);
+
+  const teachers = {
+    "DS": "Mr. Dhaneshwar Suryavanshi",
+    "SR": "Mr. Salikram",
+    "IP": "Mr. Indra Patel",
+    "SK": "Ms. Shital Kashyap",
+    "AS": "Aayushman Sharma",
+    "BR": "Ms. Bhavana Ratnakar",
+    "AA": "Aashutosh Aditya"
+  };
+
+  // Extract all unique teachers from the timetable data
+  const allTeachers = useMemo(() => {
+    const teacherSet = new Set();
+    timetableData.forEach(cls => {
+      cls.schedule.forEach(slot => {
+        const subject = slot.subject;
+        Object.keys(teachers).forEach(code => {
+          if (subject.includes(`-${code}`) || subject.includes(` ${code}`)) {
+            teacherSet.add(code);
+          }
+        });
+      });
+    });
+    return Array.from(teacherSet).sort();
+  }, [timetableData]);
+
+  const getTeacherName = (code) => {
+    return teachers[code] || code;
+  };
+
+  // Admin login function
+  const handleLogin = () => {
+    if (adminPassword === 'admin123') { // Simple password for demo
+      setIsAdmin(true);
+      setShowLogin(false);
+      setAdminPassword('');
+    } else {
+      alert('Invalid password!');
+    }
+  };
+
+  // Admin logout function
+  const handleLogout = () => {
+    setIsAdmin(false);
+    setEditingData(false);
+  };
+
+  // Add new class
+  const addNewClass = () => {
+    const newClass = {
+      id: Date.now(),
+      class: "New Class",
+      schedule: [
+        { time: "10:45 - 11:30 AM", subject: "", day: "all" },
+        { time: "11:30 - 12:15 PM", subject: "", day: "all" },
+        { time: "12:15 - 01:00 PM", subject: "", day: "all" },
+        { time: "01:00 - 01:30 PM", subject: "LUNCH TIME", day: "all" },
+        { time: "01:30 - 02:15 PM", subject: "", day: "all" },
+        { time: "02:15 - 03:00 PM", subject: "", day: "all" },
+        { time: "03:00 - 03:45 PM", subject: "", day: "all" },
+        { time: "03:45 - 04:30 PM", subject: "Extracurricular Activities/Sports", day: "all" }
+      ]
+    };
+    setTimetableData([...timetableData, newClass]);
+  };
+
+  // Update class name
+  const updateClassName = (id, newName) => {
+    setTimetableData(timetableData.map(cls => 
+      cls.id === id ? { ...cls, class: newName } : cls
+    ));
+  };
+
+  // Update schedule slot
+  const updateScheduleSlot = (classId, slotIndex, field, value) => {
+    setTimetableData(timetableData.map(cls => {
+      if (cls.id === classId) {
+        const newSchedule = [...cls.schedule];
+        newSchedule[slotIndex] = { ...newSchedule[slotIndex], [field]: value };
+        return { ...cls, schedule: newSchedule };
+      }
+      return cls;
+    }));
+  };
+
+  // Add new schedule slot
+  const addScheduleSlot = (classId) => {
+    setTimetableData(timetableData.map(cls => {
+      if (cls.id === classId) {
+        return {
+          ...cls,
+          schedule: [...cls.schedule, { time: "", subject: "", day: "all" }]
+        };
+      }
+      return cls;
+    }));
+  };
+
+  // Remove schedule slot
+  const removeScheduleSlot = (classId, slotIndex) => {
+    setTimetableData(timetableData.map(cls => {
+      if (cls.id === classId) {
+        const newSchedule = [...cls.schedule];
+        newSchedule.splice(slotIndex, 1);
+        return { ...cls, schedule: newSchedule };
+      }
+      return cls;
+    }));
+  };
+
+  // Remove class
+  const removeClass = (id) => {
+    setTimetableData(timetableData.filter(cls => cls.id !== id));
+  };
+
+  // Toggle accordion
+  const toggleAccordion = (id) => {
+    setOpenAccordions(prev => ({
+      ...prev,
+      [id]: !prev[id]
+    }));
+  };
+
+  // Get classes for a specific teacher
+  const getClassesForTeacher = (teacherCode) => {
+    const teacherClasses = [];
+    
+    timetableData.forEach(cls => {
+      const teacherSlots = cls.schedule.filter(slot => 
+        slot.subject.includes(`-${teacherCode}`) || 
+        slot.subject.includes(` ${teacherCode}`)
+      );
+      
+      if (teacherSlots.length > 0) {
+        teacherClasses.push({
+          class: cls.class,
+          slots: teacherSlots
+        });
+      }
+    });
+    
+    return teacherClasses;
+  };
+
+  // Convert time string to comparable value for sorting
+  const getTimeValue = (timeString) => {
+    // Split the time string to get start time and period
+    const [startTime, endTimeAndPeriod] = timeString.split(' - ');
+    const [endTime, period] = endTimeAndPeriod.split(' ');
+    
+    // Parse hours and minutes from end time
+    const [hours, minutes] = endTime.split(':').map(Number);
+    
+    let totalMinutes = hours * 60 + minutes;
+    
+    // Convert to 24-hour format for proper sorting
+    if (period === 'PM' && hours !== 12) {
+      totalMinutes += 12 * 60;
+    } else if (period === 'AM' && hours === 12) {
+      totalMinutes -= 12 * 60;
+    }
+    
+    return totalMinutes;
+  };
+
+  // Sort time periods in ascending order
+  const sortTimePeriods = (periods) => {
+    return periods.sort((a, b) => {
+      return getTimeValue(a) - getTimeValue(b);
+    });
+  };
+
+  const getTimeColor = (time) => {
+    if (time === "01:00 - 01:30 PM") {
+      return 'bg-orange-100 border-orange-300';
+    }
+    if (time === "03:45 - 04:30 PM") {
+      return 'bg-teal-100 border-teal-300';
+    }
+    const timeColors = {
+      '10:45 - 11:30 AM': 'bg-blue-50 border-blue-200',
+      '11:30 - 12:15 PM': 'bg-green-50 border-green-200',
+      '12:15 - 01:00 PM': 'bg-yellow-50 border-yellow-200',
+      '01:30 - 02:15 PM': 'bg-purple-50 border-purple-200',
+      '02:15 - 03:00 PM': 'bg-pink-50 border-pink-200',
+      '03:00 - 03:45 PM': 'bg-indigo-50 border-indigo-200'
+    };
+    return timeColors[time] || 'bg-gray-50 border-gray-200';
+  };
+
+  const renderTimeSlot = (timeSlot, classSchedule) => {
+    const classTimeSlots = classSchedule.schedule.filter(slot => slot.time === timeSlot);
+    
+    if (classTimeSlots.length === 0) {
+      return <div className="h-16 border border-gray-200 bg-white flex items-center justify-center text-xs text-gray-400 rounded">-</div>;
+    }
+    
+    const subject = classTimeSlots[0].subject;
+    const timeColor = getTimeColor(timeSlot);
+    
+    // Check if this is a lunch time slot
+    if (timeSlot === "01:00 - 01:30 PM") {
+      return (
+        <div className={`h-16 border p-2 ${timeColor} rounded flex items-center justify-center`}>
+          <div className="text-sm font-bold text-orange-700">LUNCH TIME</div>
+        </div>
+      );
+    }
+    
+    // Check if this is extracurricular activities slot
+    if (timeSlot === "03:45 - 04:30 PM") {
+      return (
+        <div className={`h-16 border p-2 ${timeColor} rounded flex items-center justify-center`}>
+          <div className="text-xs font-bold text-teal-700 text-center">Extracurricular Activities/Sports</div>
+        </div>
+      );
+    }
+    
+    // Check if there's a teacher
+    const teacherMatch = subject.match(/-(DS|SR|IP|SK|AS|BR|AA)| (DS|SR|IP|SK|AS|BR|AA)/);
+    const hasTeacher = teacherMatch && teacherMatch[1];
+    
+    if (!subject || subject.trim() === "") {
+      return <div className="h-16 border border-gray-200 bg-white flex items-center justify-center text-xs text-gray-400 rounded">-</div>;
+    }
+    
+    return (
+      <div className={`h-16 border p-2 ${timeColor} rounded flex flex-col justify-between`}>
+        <div className="text-xs font-medium text-gray-800">{subject}</div>
+        {hasTeacher && (
+          <div className="text-xs text-blue-600 font-medium">{getTeacherName(teacherMatch[1])}</div>
+        )}
+      </div>
+    );
+  };
+
+  const renderClassSchedule = (classItem) => {
+    if (editingData) {
+      return (
+        <div className="border border-gray-200 rounded mb-2">
+          <div className="bg-blue-600 text-white p-2 flex justify-between items-center">
+            <input
+              type="text"
+              value={classItem.class}
+              onChange={(e) => updateClassName(classItem.id, e.target.value)}
+              className="bg-transparent border-b border-white text-white font-medium text-sm focus:outline-none focus:border-yellow-300 flex-1"
+            />
+            <div className="flex space-x-1">
+              <button
+                onClick={() => addScheduleSlot(classItem.id)}
+                className="bg-green-500 hover:bg-green-600 text-white px-2 py-1 rounded text-xs"
+              >
+                Add
+              </button>
+              <button
+                onClick={() => removeClass(classItem.id)}
+                className="bg-red-500 hover:bg-red-600 text-white px-2 py-1 rounded text-xs"
+              >
+                Delete
+              </button>
+            </div>
+          </div>
+          <div className="p-2 bg-gray-50">
+            <div className="space-y-2">
+              {classItem.schedule.map((slot, index) => (
+                <div key={index} className="grid grid-cols-1 md:grid-cols-4 gap-2 p-2 bg-white rounded border">
+                  <div>
+                    <input
+                      type="text"
+                      value={slot.time}
+                      onChange={(e) => updateScheduleSlot(classItem.id, index, 'time', e.target.value)}
+                      className="w-full px-2 py-1 border border-gray-300 rounded text-xs"
+                      placeholder="Time"
+                    />
+                  </div>
+                  <div className="md:col-span-2">
+                    <input
+                      type="text"
+                      value={slot.subject}
+                      onChange={(e) => updateScheduleSlot(classItem.id, index, 'subject', e.target.value)}
+                      className="w-full px-2 py-1 border border-gray-300 rounded text-xs"
+                      placeholder="Subject"
+                    />
+                  </div>
+                  <div className="flex items-end">
+                    <button
+                      onClick={() => removeScheduleSlot(classItem.id, index)}
+                      className="bg-red-100 hover:bg-red-200 text-red-600 px-2 py-1 rounded text-xs"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      );
+    }
+
+    return (
+      <div className="border border-gray-200 rounded mb-2">
+        <button
+          className="w-full text-left bg-gradient-to-r from-blue-500 to-blue-600 text-white p-3 font-medium flex justify-between items-center"
+          onClick={() => toggleAccordion(`class-${classItem.id}`)}
+        >
+          <span className="text-sm">{classItem.class}</span>
+          <span className="text-lg">
+            {openAccordions[`class-${classItem.id}`] ? '−' : '+'}
+          </span>
+        </button>
+        {openAccordions[`class-${classItem.id}`] && (
+          <div className="p-3 bg-white">
+            <div className="grid grid-cols-8 gap-1">
+              {['10:45 - 11:30 AM', '11:30 - 12:15 PM', '12:15 - 01:00 PM', '01:00 - 01:30 PM', '01:30 - 02:15 PM', '02:15 - 03:00 PM', '03:00 - 03:45 PM', '03:45 - 04:30 PM'].map((time) => (
+                <div key={time} className="flex flex-col">
+                  <div className="text-xs text-gray-600 text-center mb-1 px-1">
+                    {time.replace(' - ', '\n')}
+                  </div>
+                  <div className="flex-1">
+                    {renderTimeSlot(time, classItem)}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const renderTeacherSchedule = (teacherCode) => {
+    const teacherClasses = getClassesForTeacher(teacherCode);
+    const teacherName = getTeacherName(teacherCode);
+    
+    // Collect all unique time periods for this teacher
+    const allPeriods = new Set();
+    teacherClasses.forEach(({ slots }) => {
+      slots.forEach(slot => {
+        allPeriods.add(slot.time);
+      });
+    });
+    
+    // Sort periods in ascending order
+    const sortedPeriods = sortTimePeriods(Array.from(allPeriods));
+    
+    // Group slots by period
+    const groupedByPeriod = {};
+    sortedPeriods.forEach(period => {
+      groupedByPeriod[period] = [];
+    });
+    
+    teacherClasses.forEach(({ class: className, slots }) => {
+      slots.forEach(slot => {
+        if (groupedByPeriod[slot.time]) {
+          groupedByPeriod[slot.time].push({
+            class: className,
+            subject: slot.subject
+          });
+        }
+      });
+    });
+    
+    return (
+      <div className="border border-gray-200 rounded mb-2">
+        <button
+          className="w-full text-left bg-gradient-to-r from-green-500 to-green-600 text-white p-3 font-medium flex justify-between items-center"
+          onClick={() => toggleAccordion(`teacher-${teacherCode}`)}
+        >
+          <span className="text-sm">{teacherName} ({teacherCode})</span>
+          <span className="text-lg">
+            {openAccordions[`teacher-${teacherCode}`] ? '−' : '+'}
+          </span>
+        </button>
+        {openAccordions[`teacher-${teacherCode}`] && (
+          <div className="p-3 bg-white">
+            {sortedPeriods.length > 0 ? (
+              <div className="space-y-3">
+                {sortedPeriods.map(period => (
+                  <div key={period} className="border border-gray-200 rounded">
+                    <div className={`font-medium text-gray-800 p-2 rounded text-center text-sm ${getTimeColor(period)}`}>
+                      {period}
+                    </div>
+                    <div className="p-2 space-y-2">
+                      {groupedByPeriod[period].map(({ class: className, subject }, index) => (
+                        <div key={`${className}-${index}`} className="bg-gray-50 p-2 rounded">
+                          <div className="font-medium text-gray-800 text-sm mb-1">{className}</div>
+                          <div className="bg-white border border-gray-200 p-2 rounded text-sm">
+                            {subject}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-gray-500 text-center py-2 text-sm">No classes found for this teacher.</p>
+            )}
+          </div>
+        )}
+      </div>
+    );
+  };
+
+  const filteredClasses = useMemo(() => {
+    let filtered = selectedClass 
+      ? timetableData.filter(cls => cls.class === selectedClass)
+      : [...timetableData];
+
+    return filtered;
+  }, [selectedClass, timetableData]);
+
+  return (
+    <div className="min-h-screen bg-gradient-to-b from-gray-50 to-gray-100">
+      {/* Login Modal */}
+      {showLogin && (
+        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-6 w-96 max-w-90vw">
+            <h3 className="text-lg font-semibold mb-4">Admin Login</h3>
+            <input
+              type="password"
+              value={adminPassword}
+              onChange={(e) => setAdminPassword(e.target.value)}
+              placeholder="Enter admin password"
+              className="w-full px-3 py-2 border border-gray-300 rounded mb-4"
+              onKeyPress={(e) => e.key === 'Enter' && handleLogin()}
+            />
+            <div className="flex justify-end space-x-2">
+              <button
+                onClick={() => setShowLogin(false)}
+                className="px-4 py-2 text-gray-600 hover:text-gray-800"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={handleLogin}
+                className="px-4 py-2 bg-blue-600 text-white rounded hover:bg-blue-700"
+              >
+                Login
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      {/* Fixed Header */}
+      <div className="fixed top-0 left-0 right-0 z-40 bg-white shadow-lg">
+        <div className="max-w-7xl mx-auto px-4 py-4">
+          <div className="flex justify-between items-center">
+            <div className="text-center flex-1">
+              <h1 className="text-xl font-bold text-gray-900">
+                CHAITANYA SCIENCE AND ARTS COLLEGE (AUTONOMOUS), PAMGARH
+              </h1>
+              <h2 className="text-base font-semibold text-gray-700 mt-1">
+                DEPARTMENT OF COMPUTER SCIENCE AND APPLICATION
+              </h2>
+              <p className="text-sm text-gray-600 mt-1">
+                TIME-TABLE : SESSION - 2025-26
+              </p>
+            </div>
+            <div className="ml-4">
+              {isAdmin ? (
+                <div className="flex items-center space-x-2">
+                  <span className="text-xs text-green-600 font-medium bg-green-100 px-2 py-1 rounded">ADMIN</span>
+                  <button
+                    onClick={handleLogout}
+                    className="px-3 py-1 bg-red-600 text-white rounded text-sm hover:bg-red-700"
+                  >
+                    Logout
+                  </button>
+                </div>
+              ) : (
+                <button
+                  onClick={() => setShowLogin(true)}
+                  className="px-3 py-1 bg-blue-600 text-white rounded text-sm hover:bg-blue-700"
+                >
+                  Admin Login
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
+        
+        {/* Controls Section - Also Fixed */}
+        <div className="bg-gray-50 border-t border-gray-200">
+          <div className="max-w-7xl mx-auto px-4 py-3">
+            {/* Admin Controls */}
+            {isAdmin && (
+              <div className="mb-3 p-2 bg-yellow-50 border border-yellow-200 rounded">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center space-x-2">
+                    <button
+                      onClick={() => setEditingData(!editingData)}
+                      className={`px-3 py-1 rounded text-xs font-medium ${
+                        editingData 
+                          ? 'bg-green-600 text-white hover:bg-green-700' 
+                          : 'bg-gray-600 text-white hover:bg-gray-700'
+                      }`}
+                    >
+                      {editingData ? 'Finish Editing' : 'Edit Data'}
+                    </button>
+                    {!editingData && (
+                      <button
+                        onClick={addNewClass}
+                        className="px-3 py-1 bg-blue-600 text-white rounded text-xs font-medium hover:bg-blue-700"
+                      >
+                        Add New Class
+                      </button>
+                    )}
+                  </div>
+                  <div className="text-xs text-yellow-700">
+                    Admin Mode
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* View Mode Toggle */}
+            <div className="flex flex-wrap gap-3 mb-3">
+              <div className="flex items-center space-x-2">
+                <span className="text-sm font-medium text-gray-700">View Mode:</span>
+                <div className="flex bg-gray-100 rounded p-1">
+                  <button
+                    onClick={() => setViewMode('class')}
+                    className={`px-3 py-1 text-xs font-medium rounded ${
+                      viewMode === 'class' 
+                        ? 'bg-white text-blue-600 shadow' 
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    By Class
+                  </button>
+                  <button
+                    onClick={() => setViewMode('teacher')}
+                    className={`px-3 py-1 text-xs font-medium rounded ${
+                      viewMode === 'teacher' 
+                        ? 'bg-white text-blue-600 shadow' 
+                        : 'text-gray-600 hover:text-gray-900'
+                    }`}
+                  >
+                    By Teacher
+                  </button>
+                </div>
+              </div>
+
+              {/* Controls */}
+              {viewMode === 'class' && !editingData && (
+                <div className="flex flex-wrap gap-3">
+                  <div className="min-w-[180px]">
+                    <select
+                      value={selectedClass || ''}
+                      onChange={(e) => setSelectedClass(e.target.value)}
+                      className="w-full px-2 py-1 border border-gray-300 rounded text-xs"
+                    >
+                      <option value="">All Classes</option>
+                      {timetableData.map(cls => (
+                        <option key={cls.id} value={cls.class}>{cls.class}</option>
+                      ))}
+                    </select>
+                  </div>
+                  
+                  <div className="min-w-[180px]">
+                    <select
+                      value={selectedDay}
+                      onChange={(e) => setSelectedDay(e.target.value)}
+                      className="w-full px-2 py-1 border border-gray-300 rounded text-xs"
+                    >
+                      <option value="all">All Days</option>
+                      <option value="M,T,W">Mon, Tue, Wed</option>
+                      <option value="T,F,S">Thu, Fri, Sat</option>
+                    </select>
+                  </div>
+                </div>
+              )}
+
+              {viewMode === 'teacher' && !editingData && (
+                <div className="min-w-[180px]">
+                  <select
+                    value={selectedTeacher}
+                    onChange={(e) => setSelectedTeacher(e.target.value)}
+                    className="w-full px-2 py-1 border border-gray-300 rounded text-xs"
+                  >
+                    <option value="all">All Teachers</option>
+                    {allTeachers.map(code => (
+                      <option key={code} value={code}>{getTeacherName(code)} ({code})</option>
+                    ))}
+                  </select>
+                </div>
+              )}
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {/* Main Content - with padding to account for fixed header */}
+      <div className="pt-40 pb-8"> {/* Increased padding to account for fixed header */}
+        <div className="max-w-7xl mx-auto px-4">
+          {/* Legend */}
+          <div className="mb-6 p-4 bg-white rounded-lg shadow-sm">
+            <h3 className="font-semibold text-gray-800 mb-3">Legend:</h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <h4 className="font-medium text-gray-700 mb-2">Time Periods:</h4>
+                <div className="grid grid-cols-2 gap-2 text-sm">
+                  <div className="flex items-center space-x-2 p-2 rounded bg-blue-50">
+                    <div className="w-3 h-3 rounded bg-blue-500"></div>
+                    <span>10:45-11:30 AM</span>
+                  </div>
+                  <div className="flex items-center space-x-2 p-2 rounded bg-green-50">
+                    <div className="w-3 h-3 rounded bg-green-500"></div>
+                    <span>11:30-12:15 PM</span>
+                  </div>
+                  <div className="flex items-center space-x-2 p-2 rounded bg-yellow-50">
+                    <div className="w-3 h-3 rounded bg-yellow-500"></div>
+                    <span>12:15-01:00 PM</span>
+                  </div>
+                  <div className="flex items-center space-x-2 p-2 rounded bg-orange-100">
+                    <div className="w-3 h-3 rounded bg-orange-500"></div>
+                    <span>01:00-01:30 PM (Lunch)</span>
+                  </div>
+                  <div className="flex items-center space-x-2 p-2 rounded bg-purple-50">
+                    <div className="w-3 h-3 rounded bg-purple-500"></div>
+                    <span>01:30-02:15 PM</span>
+                  </div>
+                  <div className="flex items-center space-x-2 p-2 rounded bg-pink-50">
+                    <div className="w-3 h-3 rounded bg-pink-500"></div>
+                    <span>02:15-03:00 PM</span>
+                  </div>
+                  <div className="flex items-center space-x-2 p-2 rounded bg-indigo-50">
+                    <div className="w-3 h-3 rounded bg-indigo-500"></div>
+                    <span>03:00-03:45 PM</span>
+                  </div>
+                  <div className="flex items-center space-x-2 p-2 rounded bg-teal-100">
+                    <div className="w-3 h-3 rounded bg-teal-500"></div>
+                    <span>03:45-04:30 PM (Sports)</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <h4 className="font-medium text-gray-700 mb-2">Teachers:</h4>
+                <div className="grid grid-cols-1 gap-2 text-sm">
+                  {Object.entries(teachers).map(([code, name]) => (
+                    <div key={code} className="flex items-center space-x-2 p-2 bg-gray-50 rounded">
+                      <span className="font-mono text-blue-600 font-medium">{code}</span>
+                      <span className="text-gray-600">→ {name}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          {/* Schedule Display */}
+          <div className="space-y-2">
+            {viewMode === 'class' ? (
+              filteredClasses.length > 0 ? (
+                filteredClasses.map(classItem => (
+                  <div key={classItem.id}>
+                    {renderClassSchedule(classItem)}
+                  </div>
+                ))
+              ) : (
+                <div className="text-center py-8 bg-white rounded-lg shadow-sm">
+                  <p className="text-gray-500 text-lg">No classes found matching the selected filters.</p>
+                </div>
+              )
+            ) : selectedTeacher !== 'all' ? (
+              renderTeacherSchedule(selectedTeacher)
+            ) : (
+              allTeachers.map(teacherCode => (
+                <div key={teacherCode}>
+                  {renderTeacherSchedule(teacherCode)}
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Footer */}
+          <div className="mt-8 text-center text-gray-500 text-sm">
+            <p className="font-medium">Principal</p>
+            <p className="mt-2">*M,T,W - Monday, Tuesday, Wednesday | *T,F,S - Thursday, Friday, Saturday</p>
+            <p className="mt-1">*DS-Mr.Dhaneshwar Suryavanshi, *SR - Mr.Salikram, *IP -Mr. Indra Patel, *SK - Ms. Shital Kashyap, *AS - Aayushman Sharma</p>
+            <p className="mt-1">*BR-Ms.Bhavana Ratnakar, *AA-Aashutosh Aditya</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+};
+
+export default App;
